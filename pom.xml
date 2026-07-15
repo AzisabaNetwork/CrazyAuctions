@@ -6,17 +6,13 @@
 
     <groupId>me.badbones69</groupId>
     <artifactId>crazyauctions</artifactId>
-    <version>1.2.16.MPDB</version>
+    <version>1.2.17.MPDB</version>
     <name>CrazyAuctions</name>
 
     <repositories>
         <repository>
             <id>spigot-repo</id>
             <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
-        </repository>
-        <repository>
-            <id>reserve-repo</id>
-            <url>https://dl.bintray.com/theneweconomy/java/</url>
         </repository>
         <repository>
             <id>jitpack.io</id>
@@ -29,6 +25,10 @@
         <repository>
             <id>azisaba-repo</id>
             <url>https://repo.azisaba.net/repository/maven-public/</url>
+        </repository>
+        <repository>
+            <id>reserve-repo</id>
+            <url>https://repo.codemc.io/repository/maven-public/</url>
         </repository>
     </repositories>
 
@@ -54,7 +54,7 @@
         <dependency>
             <groupId>net.tnemc</groupId>
             <artifactId>Reserve</artifactId>
-            <version>0.1.5.0</version>
+            <version>0.1.5.3-SNAPSHOT-4</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

@@ -33,7 +33,12 @@ public enum Version {
         if (currentVersion == null) {
             try {
                 String ver = Bukkit.getServer().getClass().getPackage().getName();
-                int v = Integer.parseInt(ver.substring(ver.lastIndexOf('.') + 1).replace("_", "").replace("R", "").replace("v", ""));
+                String path = ver.substring(ver.lastIndexOf('.') + 1);
+                if (path.contains("craftbukkit")) {
+                    currentVersion = Version.TOO_NEW;
+                    return currentVersion;
+                }
+                int v = Integer.parseInt(path.replace("_", "").replace("R", "").replace("v", ""));
                 for (Version version : values()) {
                     if (version.getVersionInteger() == v) {
                         currentVersion = version;
@@ -122,6 +127,7 @@ public enum Version {
      */
     public static boolean isOlder(Version version) {
         if (currentVersion == null) getCurrentVersion();
+        if (currentVersion.versionInteger == -2) return false;
         return currentVersion.versionInteger < version.versionInteger || currentVersion.versionInteger == -1;
     }
     
