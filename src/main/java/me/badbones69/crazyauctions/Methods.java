@@ -419,7 +419,7 @@ public class Methods {
                 if (cal.after(expireTime)) {
                     int num = 1;
                     for (; data.contains("OutOfTime/Cancelled." + num); num++) ;
-                    if (data.getBoolean("Items." + i + ".Biddable") && !data.getString("Items." + i + ".TopBidder").equalsIgnoreCase("None") && CurrencyManager.getMoney(getPlayer(data.getString("Items." + i + ".TopBidder"))) >= data.getInt("Items." + i + ".Price")) {
+                    if (data.getBoolean("Items." + i + ".Biddable") && !data.getString("Items." + i + ".TopBidder").equalsIgnoreCase("None") && CurrencyManager.getMoney(getOfflinePlayer(UUID.fromString(data.getString("Items." + i + ".TopBidder")))) >= data.getInt("Items." + i + ".Price")) {
                         String winner = data.getString("Items." + i + ".TopBidder");
                         String seller = data.getString("Items." + i + ".Seller");
                         Long price = data.getLong("Items." + i + ".Price");
@@ -430,14 +430,14 @@ public class Methods {
                         placeholders.put("%price%", getPrice(i, false));
                         placeholders.put("%Player%", winner);
                         placeholders.put("%player%", winner);
-                        if (isOnline(winner) && getPlayer(winner) != null) {
-                            Player player = getPlayer(winner);
-                            Bukkit.getPluginManager().callEvent(new AuctionWinBidEvent(player, data.getItemStack("Items." + i + ".Item"), price, seller));
+                        Player player = getPlayer(winner);
+                        Bukkit.getPluginManager().callEvent(new AuctionWinBidEvent(player, UUID.fromString(winner), data.getItemStack("Items." + i + ".Item"), price, seller));
+                        if (player != null && player.isOnline()) {
                             player.sendMessage(Messages.WIN_BIDDING.getMessage(placeholders));
                         }
                         if (isOnline(seller) && getPlayer(seller) != null) {
-                            Player player = getPlayer(seller);
-                            player.sendMessage(Messages.SOMEONE_WON_PLAYERS_BID.getMessage(placeholders));
+                            Player sellerPlayer = getPlayer(seller);
+                            sellerPlayer.sendMessage(Messages.SOMEONE_WON_PLAYERS_BID.getMessage(placeholders));
                         }
                         data.set("OutOfTime/Cancelled." + num + ".Seller", winner);
                         data.set("OutOfTime/Cancelled." + num + ".Full-Time", fullExpireTime.getTimeInMillis());

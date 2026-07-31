@@ -5,6 +5,8 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.UUID;
+
 /**
  *
  * @author BadBones69
@@ -19,6 +21,7 @@ public class AuctionWinBidEvent extends Event {
 	private String seller;
 	private long bid;
 	private ItemStack item;
+	private UUID playerUuid;
 	
 	/**
 	 *
@@ -27,7 +30,12 @@ public class AuctionWinBidEvent extends Event {
 	 * @param bid
 	 */
 	public AuctionWinBidEvent(Player player, ItemStack item, long bid, String sellerName) {
+		this(player, player == null ? null : player.getUniqueId(), item, bid, sellerName);
+	}
+
+	public AuctionWinBidEvent(Player player, UUID playerUuid, ItemStack item, long bid, String sellerName) {
 		this.player = player;
+		this.playerUuid = playerUuid;
 		this.item = item;
 		this.bid = bid;
 		this.seller = sellerName;
@@ -43,6 +51,13 @@ public class AuctionWinBidEvent extends Event {
 	
 	public Player getPlayer() {
 		return player;
+	}
+
+	/**
+	 * @return the winning bidder's UUID, including when they are offline.
+	 */
+	public UUID getPlayerUuid() {
+		return playerUuid;
 	}
 	
 	public ItemStack getItem() {

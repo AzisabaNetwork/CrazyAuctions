@@ -45,6 +45,10 @@ public enum CurrencyManager { // Currency Manager
     public static Long getMoney(Player player) {
         return Vault.getMoney(player);
     }
+
+    public static Long getMoney(OfflinePlayer player) {
+        return Vault.getMoney(player);
+    }
     
     /**
      *
