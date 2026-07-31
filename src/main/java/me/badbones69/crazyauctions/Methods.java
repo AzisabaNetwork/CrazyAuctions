@@ -190,10 +190,8 @@ public class Methods {
     }
     
     public static Integer getVersion() {
-        String ver = Bukkit.getServer().getClass().getPackage().getName();
-        ver = ver.substring(ver.lastIndexOf('.') + 1);
-        ver = ver.replace("_", "").replace("R", "").replace("v", "");
-        return Integer.parseInt(ver);
+        Version version = Version.getCurrentVersion();
+        return version == Version.TOO_NEW ? Integer.MAX_VALUE : version.getVersionInteger();
     }
     
     @SuppressWarnings("deprecation")
