@@ -2,7 +2,7 @@ name: CrazyAuctions
 author: BadBones69
 main: me.badbones69.crazyauctions.Main
 website: https://www.spigotmc.org/resources/authors/badbones69.9719/
-version: 1.2.16.MPDB
+version: @version@
 depend: [Vault]
 softdepend:
   - LifeCore
