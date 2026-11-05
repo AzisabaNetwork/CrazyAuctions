@@ -33,6 +33,7 @@ public class Main extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         fileManager.logInfo(true).setup(this);
+        migrateItemBytes();
         crazyAuctions.loadCrazyAuctions();
         Bukkit.getServer().getPluginManager().registerEvents(this, this);
         Bukkit.getServer().getPluginManager().registerEvents(new GUI(), this);
@@ -42,6 +43,49 @@ public class Main extends JavaPlugin implements Listener {
             saveDefaultConfig();
         }
         Messages.addMissingMessages();
+    }
+
+    /**
+     * Regenerates "Items.&lt;id&gt;.ItemBytes" from "Items.&lt;id&gt;.Item" when the stored bytes can no longer be
+     * deserialized on the current server version (e.g. bytes written on 1.15.2 that still contain legacy
+     * attribute ids such as "generic.movementSpeed" after the data fixer ran).
+     */
+    private void migrateItemBytes() {
+        FileConfiguration data = Files.DATA.getFile();
+        if (!data.isConfigurationSection("Items")) return;
+        int fixed = 0;
+        int failed = 0;
+        for (String key : data.getConfigurationSection("Items").getKeys(false)) {
+            String path = "Items." + key;
+            String bytes = data.getString(path + ".ItemBytes");
+            if (bytes != null) {
+                try {
+                    ItemStack.deserializeBytes(Base64.getDecoder().decode(bytes));
+                    continue;
+                } catch (Exception ignored) {
+                    // fall through and regenerate from the YAML item
+                }
+            }
+            ItemStack item;
+            try {
+                item = data.getItemStack(path + ".Item");
+            } catch (Exception e) {
+                item = null;
+            }
+            if (item == null) {
+                failed++;
+                getLogger().warning("Could not regenerate ItemBytes for " + path + " (StoreID: " + data.getString(path + ".StoreID") + "): Item is missing or unreadable");
+                continue;
+            }
+            data.set(path + ".ItemBytes", Base64.getEncoder().encodeToString(item.serializeAsBytes()));
+            fixed++;
+        }
+        if (fixed > 0) {
+            Files.DATA.saveFile();
+        }
+        if (fixed > 0 || failed > 0) {
+            getLogger().info("Migrated ItemBytes: " + fixed + " regenerated, " + failed + " failed");
+        }
     }
 
     @Override
